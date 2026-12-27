@@ -55,7 +55,9 @@
 </style>
 </head>
 <body>
-<audio id="menuMusic" preload="metadata" loop playsinline><source src="./PROIBiza%20-%20MC%20PQD%20E%20MC%20JUNINHO%20DA%2010%20%20((DJ%20MAGRINHO%20DO%20PU))(M4A_128K).m4a" type="audio/mp4"><source src="https://raw.githubusercontent.com/artuhrbraz-cmd/CEARA-VIDA-NO-CORRE/main/PROIBiza%20-%20MC%20PQD%20E%20MC%20JUNINHO%20DA%2010%20%20((DJ%20MAGRINHO%20DO%20PU))(M4A_128K).m4a" type="audio/mp4"></audio>\n<div id="menu">\n <div id="musicPanel" aria-label="Controles da música do menu">
+<audio id="menuMusic" preload="metadata" loop playsinline><source src="./PROIBiza%20-%20MC%20PQD%20E%20MC%20JUNINHO%20DA%2010%20%20((DJ%20MAGRINHO%20DO%20PU))(M4A_128K).m4a" type="audio/mp4"><source src="https://raw.githubusercontent.com/artuhrbraz-cmd/CEARA-VIDA-NO-CORRE/main/PROIBiza%20-%20MC%20PQD%20E%20MC%20JUNINHO%20DA%2010%20%20((DJ%20MAGRINHO%20DO%20PU))(M4A_128K).m4a" type="audio/mp4"></audio>
+<div id="menu">
+ <div id="musicPanel" aria-label="Controles da música do menu">
  <button id="musicToggle" aria-label="Tocar ou pausar música" title="Tocar ou pausar música">▶</button>
  <label for="musicVolume">VOLUME <span id="volumeValue">42%</span></label>
  <input id="musicVolume" type="range" min="0" max="100" value="42" step="1" aria-label="Volume da música">
@@ -170,7 +172,8 @@ addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCa
 document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});$('touchAction').onclick=()=>started&&interact();
 const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);if(started&&!dialogOpen){let dx=0,dz=0;if(keys.w||keys.arrowup)dz-=1;if(keys.s||keys.arrowdown)dz+=1;if(keys.a||keys.arrowleft)dx-=1;if(keys.d||keys.arrowright)dx+=1;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;player.position.x+=dx*dt*6;player.position.z+=dz*dt*6;if(dx||dz)player.rotation.y=Math.atan2(dx,dz);player.position.x=THREE.MathUtils.clamp(player.position.x,-45,45);player.position.z=THREE.MathUtils.clamp(player.position.z,-45,45);}
 const target=new THREE.Vector3(player.position.x,1,player.position.z);const desired=new THREE.Vector3(player.position.x+Math.sin(player.rotation.y)*8,5,player.position.z+Math.cos(player.rotation.y)*8);camera.position.lerp(desired,.08);camera.lookAt(target);renderer.render(scene,camera)}loop();
-function orientationCheck(){const portrait=innerHeight>innerWidth;$('rotateNotice').style.display=portrait?'flex':'none';}\norientationCheck();
+function orientationCheck(){const portrait=innerHeight>innerWidth;$('rotateNotice').style.display=portrait?'flex':'none';}
+orientationCheck();
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
 document.addEventListener('fullscreenchange',()=>{document.body.classList.toggle('is-fullscreen',!!document.fullscreenElement);});
 addEventListener('orientationchange',orientationCheck);addEventListener('resize',()=>{orientationCheck();camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
