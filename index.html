@@ -157,7 +157,7 @@ function stopMenuMusic(){
  musicToggle.classList.remove('playing');
  musicPanel.style.display='none';
 }
-const musicPanel=$('musicPanel');
+
 function begin(){started=true;stopMenuMusic();try{if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}catch(e){}$('menu').style.display='none';$('hud').style.display='block';camera.position.set(0,5,15)}
 $('new').onclick=begin;
 $('continueGame').onclick=()=>{begin();};
