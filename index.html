@@ -23,9 +23,14 @@
 .version{position:absolute;right:26px;top:18px;z-index:3;padding:8px 17px;background:#101010;color:#fff;transform:rotate(-5deg);font-weight:1000;font-style:italic;font-size:clamp(15px,2vw,25px);box-shadow:4px 5px 0 #0008}
 .version span{display:block;color:#f4c21c;text-align:right;font-size:.8em}
 .menu-tag{position:absolute;right:24px;bottom:18px;z-index:3;padding:9px 13px;background:#101010d9;color:white;font-weight:900;font-size:11px;transform:rotate(-2deg)}
-#musicToggle{position:absolute;right:clamp(14px,2vw,30px);top:clamp(14px,2vw,30px);z-index:8;border:2px solid #f4c21c;background:#101010e8;color:#fff;border-radius:50%;width:52px;height:52px;min-width:0;margin:0;padding:0;font-size:23px;box-shadow:0 3px 12px #0008}
+#musicPanel{position:absolute;right:clamp(14px,2vw,30px);top:clamp(14px,2vw,30px);z-index:8;width:190px;padding:10px 12px;background:rgba(10,10,10,.88);border:1px solid #f4c21c;box-shadow:0 4px 14px #0008;color:#fff;display:grid;grid-template-columns:40px 1fr;align-items:center;gap:6px 10px}
+#musicToggle{grid-row:1/3;border:2px solid #f4c21c;background:#101010;color:#f4c21c;border-radius:50%;width:40px;height:40px;min-width:0;margin:0;padding:0;font-size:17px;box-shadow:none}
+#musicPanel label{font-size:10px;font-weight:900;letter-spacing:.08em}
+#volumeValue{color:#f4c21c;float:right;font-variant-numeric:tabular-nums}
+#musicVolume{width:100%;margin:0;accent-color:#f4c21c}
+#musicStatus{grid-column:1/3;font-size:9px;letter-spacing:.12em;color:#ddd}
 #musicToggle.playing{color:#f4c21c;border-color:#fff}
-@media(max-height:480px){#musicToggle{width:42px;height:42px;font-size:19px}}
+@media(max-height:480px){#musicPanel{width:160px;padding:6px 9px}#musicToggle{width:34px;height:34px}}
 .menu-tag b{color:#7bd12e;font-size:20px;margin-left:8px}
 #rotateNotice{display:none;position:fixed;inset:0;z-index:10;background:#101512;color:#f4f0e6;align-items:center;justify-content:center;text-align:center;padding:28px;font-weight:800}
 #rotateNotice span{display:block;font-size:42px;margin-bottom:16px}
@@ -50,7 +55,12 @@
 </style>
 </head>
 <body>
-<audio id="menuMusic" src="https://artuhrbraz-cmd.github.io/CEARA-VIDA-NO-CORRE/PROIBiza%20-%20MC%20PQD%20E%20MC%20JUNINHO%20DA%2010%20%20((DJ%20MAGRINHO%20DO%20PU))(M4A_128K).m4a" preload="auto" loop></audio>\n<div id="menu">\n <button id="musicToggle" aria-label="Ativar ou pausar música do menu" title="Música do menu">♫</button>
+<audio id="menuMusic" src="./PROIBiza%20-%20MC%20PQD%20E%20MC%20JUNINHO%20DA%2010%20%20((DJ%20MAGRINHO%20DO%20PU))(M4A_128K).m4a" preload="auto" loop playsinline></audio>\n<div id="menu">\n <div id="musicPanel" aria-label="Controles da música do menu">
+ <button id="musicToggle" aria-label="Tocar ou pausar música" title="Tocar ou pausar música">▶</button>
+ <label for="musicVolume">VOLUME <span id="volumeValue">42%</span></label>
+ <input id="musicVolume" type="range" min="0" max="100" value="42" step="1" aria-label="Volume da música">
+ <span id="musicStatus" role="status">MÚSICA DO MENU</span>
+ </div>
  <div class="version">V0.1.0 <span>BETA</span></div>
  <div class="menu-content">
   <div class="kicker">UM JOGO ORIGINAL • CEARÁ, BRASIL</div>
@@ -91,11 +101,53 @@ cube(3,0,-15,12,4,8,0xb77d4e);cube(3,4,-15,12,.25,8,0x76513a);for(let i=0;i<3;i+
 cube(3,2.3,-19,5,.9,.15,0x34483d);
 const sign=new THREE.Mesh(new THREE.BoxGeometry(5,.9,.12),mat(0x34483d));sign.position.set(3,2.3,-19);scene.add(sign);
 let started=false,stage=0,cash=35,dialogOpen=false;const keys={};const $=id=>document.getElementById(id);
-let menuMusicStarted=false;const menuMusic=$('menuMusic');const musicToggle=$('musicToggle');\nasync function startMenuMusic(){if(!menuMusic||started)return;try{menuMusic.volume=0.42;await menuMusic.play();menuMusicStarted=true;musicToggle.classList.add('playing');musicToggle.textContent='♫';}catch(e){musicToggle.textContent='♪';}}\nmusicToggle.onclick=async()=>{if(menuMusic.paused){await startMenuMusic();}else{menuMusic.pause();musicToggle.classList.remove('playing');musicToggle.textContent='♪';}};\nfunction begin(){started=true;menuMusic.pause();menuMusic.currentTime=0;musicToggle.style.display='none';try{if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}catch(e){}$('menu').style.display='none';$('hud').style.display='block';camera.position.set(0,5,15)}
-$('new').onclick=()=>{startMenuMusic();begin();};
-$('continueGame').onclick=()=>{startMenuMusic();begin();};
-$('freeMode').onclick=()=>{startMenuMusic();begin();stage=3;$('objective').textContent='Modo livre: explore Nova Aurora.';};
-document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>{startMenuMusic();alert(b.dataset.panel+' — esta seção será implementada nas próximas versões.');});
+const menuMusic=$('menuMusic');
+const musicToggle=$('musicToggle');
+const musicVolume=$('musicVolume');
+const volumeValue=$('volumeValue');
+const musicStatus=$('musicStatus');
+menuMusic.volume=Number(musicVolume.value)/100;
+musicVolume.addEventListener('input',()=>{
+ const v=Number(musicVolume.value);
+ menuMusic.volume=v/100;
+ volumeValue.textContent=v+'%';
+ if(v===0)musicStatus.textContent='VOLUME MUDO';
+ else musicStatus.textContent=menuMusic.paused?'PRONTA PARA TOCAR':'TOCANDO NO MENU';
+});
+async function toggleMenuMusic(){
+ if(menuMusic.paused){
+  try{
+   if(!menuMusic.currentSrc)throw new Error('Arquivo de música não encontrado');
+   await menuMusic.play();
+   musicToggle.textContent='Ⅱ';
+   musicToggle.classList.add('playing');
+   musicStatus.textContent='TOCANDO NO MENU';
+  }catch(err){
+   musicStatus.textContent='ERRO AO CARREGAR ÁUDIO';
+   musicToggle.textContent='!';
+   console.error('Falha na música do menu:',err);
+  }
+ }else{
+  menuMusic.pause();
+  musicToggle.textContent='▶';
+  musicToggle.classList.remove('playing');
+  musicStatus.textContent='MÚSICA PAUSADA';
+ }
+}
+musicToggle.addEventListener('click',toggleMenuMusic);
+function stopMenuMusic(){
+ menuMusic.pause();
+ try{menuMusic.currentTime=0;}catch(e){}
+ musicToggle.textContent='▶';
+ musicToggle.classList.remove('playing');
+ musicPanel.style.display='none';
+}
+const musicPanel=$('musicPanel');
+function begin(){started=true;stopMenuMusic();try{if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}catch(e){}$('menu').style.display='none';$('hud').style.display='block';camera.position.set(0,5,15)}
+$('new').onclick=begin;
+$('continueGame').onclick=()=>{begin();};
+$('freeMode').onclick=()=>{begin();stage=3;$('objective').textContent='Modo livre: explore Nova Aurora.';};
+document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>alert(b.dataset.panel+' — esta seção será implementada nas próximas versões.'));
 function showDialog(s,t){dialogOpen=true;$('speaker').textContent=s;$('words').textContent=t;$('dialog').style.display='block'}
 $('continue').onclick=()=>{dialogOpen=false;$('dialog').style.display='none';if(stage===0){stage=1;$('objective').textContent='O patrão mandou você fazer uma entrega. Volte a falar com ele.';showDialog('Patrão','Leva esses garrafões ali e não demora. O pagamento é pouco, mas é o que tem.')}else if(stage===1){stage=2;$('objective').textContent='Você foi tratado com desprezo. Pressione E perto do patrão.';showDialog('Patrão','Tá achando ruim? Tem fila querendo essa vaga. Se não aguenta, a porta é serventia da casa.')}else if(stage===2){stage=3;$('objective').textContent='Você perdeu o emprego. Explore a Vila do Sol.';cash=35;$('cash').textContent='R$ '+cash;}}
 function interact(){if(dialogOpen)return;if(player.position.distanceTo(boss.position)<4){if(stage===0)showDialog('Patrão','Olha só, chegou o novo entregador. Tá precisando de dinheiro?');else if(stage===1)showDialog('Patrão','Vai logo! Não tenho o dia todo.');else if(stage===2)showDialog('Patrão','Se não está satisfeito, pode ir embora. Está demitido.');else showDialog('Você','Agora é cada um por si. Preciso pensar no próximo passo.');}else showDialog('Você','Nada para fazer aqui agora. Explore a região.')}
