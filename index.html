@@ -55,7 +55,7 @@
 </style>
 </head>
 <body>
-<audio id="menuMusic" src="./PROIBiza%20-%20MC%20PQD%20E%20MC%20JUNINHO%20DA%2010%20%20((DJ%20MAGRINHO%20DO%20PU))(M4A_128K).m4a" preload="auto" loop playsinline></audio>\n<div id="menu">\n <div id="musicPanel" aria-label="Controles da música do menu">
+<audio id="menuMusic" preload="metadata" loop playsinline><source src="./PROIBiza%20-%20MC%20PQD%20E%20MC%20JUNINHO%20DA%2010%20%20((DJ%20MAGRINHO%20DO%20PU))(M4A_128K).m4a" type="audio/mp4"><source src="https://raw.githubusercontent.com/artuhrbraz-cmd/CEARA-VIDA-NO-CORRE/main/PROIBiza%20-%20MC%20PQD%20E%20MC%20JUNINHO%20DA%2010%20%20((DJ%20MAGRINHO%20DO%20PU))(M4A_128K).m4a" type="audio/mp4"></audio>\n<div id="menu">\n <div id="musicPanel" aria-label="Controles da música do menu">
  <button id="musicToggle" aria-label="Tocar ou pausar música" title="Tocar ou pausar música">▶</button>
  <label for="musicVolume">VOLUME <span id="volumeValue">42%</span></label>
  <input id="musicVolume" type="range" min="0" max="100" value="42" step="1" aria-label="Volume da música">
@@ -106,31 +106,46 @@ const musicToggle=$('musicToggle');
 const musicVolume=$('musicVolume');
 const volumeValue=$('volumeValue');
 const musicStatus=$('musicStatus');
+const musicPanel=$('musicPanel');
+const savedMenuVolume=localStorage.getItem('menuMusicVolume');
+if(savedMenuVolume!==null)musicVolume.value=savedMenuVolume;
 menuMusic.volume=Number(musicVolume.value)/100;
+menuMusic.load();
+let musicFallbackTried=false;
+menuMusic.addEventListener('canplay',()=>{musicStatus.textContent='ÁUDIO PRONTO';});
+menuMusic.addEventListener('playing',()=>{musicStatus.textContent='TOCANDO: PROIBIZA';musicToggle.textContent='Ⅱ';musicToggle.classList.add('playing');});
+menuMusic.addEventListener('pause',()=>{if(!menuMusic.ended){musicToggle.textContent='▶';musicToggle.classList.remove('playing');}});
+menuMusic.addEventListener('error',()=>{
+ const code=menuMusic.error?menuMusic.error.code:0;
+ if(!musicFallbackTried){
+  musicFallbackTried=true;
+  const raw='https://raw.githubusercontent.com/artuhrbraz-cmd/CEARA-VIDA-NO-CORRE/main/PROIBiza%20-%20MC%20PQD%20E%20MC%20JUNINHO%20DA%2010%20%20((DJ%20MAGRINHO%20DO%20PU))(M4A_128K).m4a';
+  menuMusic.src=raw;
+  menuMusic.load();
+  musicStatus.textContent='TENTANDO CARREGAR ÁUDIO...';
+ }else{
+  musicStatus.textContent='ERRO NO ARQUIVO DE ÁUDIO ('+code+')';
+ }
+});
 musicVolume.addEventListener('input',()=>{
  const v=Number(musicVolume.value);
  menuMusic.volume=v/100;
  volumeValue.textContent=v+'%';
- if(v===0)musicStatus.textContent='VOLUME MUDO';
- else musicStatus.textContent=menuMusic.paused?'PRONTA PARA TOCAR':'TOCANDO NO MENU';
+ localStorage.setItem('menuMusicVolume',String(v));
+ musicStatus.textContent=v===0?'VOLUME MUDO':(menuMusic.paused?'VOLUME AJUSTADO':'TOCANDO: PROIBIZA');
 });
 async function toggleMenuMusic(){
  if(menuMusic.paused){
   try{
-   if(!menuMusic.currentSrc)throw new Error('Arquivo de música não encontrado');
+   musicStatus.textContent='CARREGANDO PROIBIZA...';
    await menuMusic.play();
-   musicToggle.textContent='Ⅱ';
-   musicToggle.classList.add('playing');
-   musicStatus.textContent='TOCANDO NO MENU';
+   musicStatus.textContent='TOCANDO: PROIBIZA';
   }catch(err){
-   musicStatus.textContent='ERRO AO CARREGAR ÁUDIO';
-   musicToggle.textContent='!';
-   console.error('Falha na música do menu:',err);
+   musicStatus.textContent='NÃO FOI POSSÍVEL TOCAR — TOQUE NOVAMENTE';
+   console.error('Falha ao tocar PROIBiza:',err,menuMusic.error);
   }
  }else{
   menuMusic.pause();
-  musicToggle.textContent='▶';
-  musicToggle.classList.remove('playing');
   musicStatus.textContent='MÚSICA PAUSADA';
  }
 }
