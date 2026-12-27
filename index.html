@@ -13,10 +13,87 @@ button{border:1px solid #d7a84b;background:#d7a84b;color:#171912;font-weight:900
 #dialog{position:absolute;left:50%;bottom:65px;transform:translateX(-50%);width:min(560px,92vw);background:#111a14f2;border:1px solid #d7a84b;padding:16px;display:none;pointer-events:auto}#dialog strong{color:#e8c36e}
 #touch{position:fixed;inset:auto 16px 24px 16px;display:none;justify-content:space-between;z-index:4;pointer-events:none}.pad{display:grid;grid-template-columns:48px 48px 48px;grid-template-rows:48px 48px;gap:4px;pointer-events:auto}.pad button,.act{min-width:0;margin:0;padding:0;background:#18231dcc;color:white;border:1px solid #ffffff55;border-radius:8px;font-size:18px;touch-action:none}.pad .up{grid-column:2}.pad .left{grid-column:1;grid-row:2}.pad .down{grid-column:2;grid-row:2}.pad .right{grid-column:3;grid-row:2}.act{width:66px;height:66px;align-self:end;font-size:12px;font-weight:900}
 @media(pointer:coarse){#touch{display:flex}#hint{bottom:145px}}
+
+/* MENU CINEMATOGRÁFICO — Fortaleza ao pôr do sol */
+#menu{
+ position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:center;
+ align-items:flex-start;padding:clamp(22px,4vw,64px);overflow:hidden;
+ background:
+  linear-gradient(90deg,rgba(7,8,8,.94) 0%,rgba(7,8,8,.78) 27%,rgba(7,8,8,.22) 57%,rgba(7,8,8,.02) 100%),
+  linear-gradient(0deg,rgba(4,7,8,.65),transparent 32%),
+  radial-gradient(ellipse at 79% 39%,#ffcf78 0%,#ed9955 12%,#9d7281 31%,transparent 56%),
+  linear-gradient(180deg,#718c9a 0%,#e5a477 48%,#d7a16e 57%,#1b5360 58%,#143a43 100%);
+}
+#menu:before{
+ content:"";position:absolute;inset:35% 0 16% 26%;pointer-events:none;opacity:.94;
+ background:
+  linear-gradient(90deg,transparent 0 3%,#29373a 3% 5%,transparent 5% 8%,#354448 8% 11%,transparent 11% 13%,#26383c 13% 16%,transparent 16% 19%,#435054 19% 22%,transparent 22% 24%,#26373d 24% 28%,transparent 28% 31%,#39474b 31% 34%,transparent 34% 37%,#293b40 37% 41%,transparent 41% 44%,#435052 44% 48%,transparent 48% 51%,#2b3b40 51% 55%,transparent 55% 58%,#435056 58% 62%,transparent 62% 65%,#2d4145 65% 69%,transparent 69% 73%,#3a484b 73% 77%,transparent 77% 80%,#2c3d41 80% 84%,transparent 84% 88%,#3e4b4e 88% 92%,transparent 92%),
+  linear-gradient(0deg,#1a3439 0 17%,transparent 17%);
+ clip-path:polygon(0 38%,4% 38%,4% 20%,8% 20%,8% 33%,13% 33%,13% 9%,17% 9%,17% 30%,22% 30%,22% 15%,26% 15%,26% 35%,32% 35%,32% 5%,36% 5%,36% 31%,42% 31%,42% 14%,47% 14%,47% 36%,53% 36%,53% 0,58% 0,58% 32%,63% 32%,63% 12%,68% 12%,68% 34%,74% 34%,74% 7%,79% 7%,79% 34%,85% 34%,85% 16%,90% 16%,90% 36%,100% 36%,100% 100%,0 100%);
+}
+#menu:after{
+ content:"";position:absolute;right:-3%;bottom:12%;width:65%;height:27%;pointer-events:none;
+ background:linear-gradient(180deg,rgba(255,198,116,.35),rgba(13,48,55,.15)),repeating-linear-gradient(90deg,transparent 0 8%,rgba(255,255,255,.07) 8.2% 8.4%,transparent 8.6% 17%);
+ transform:skewY(-5deg);border-top:2px solid rgba(255,218,165,.4);
+}
+.menu-content{position:relative;z-index:2;width:min(43vw,570px);min-width:280px;display:flex;flex-direction:column;align-items:flex-start}
+.kicker{color:#f4c02f;letter-spacing:.18em;font-size:clamp(9px,1vw,12px);font-weight:900;text-transform:uppercase}
+.logo{font-family:Impact,'Arial Black',system-ui,sans-serif;font-size:clamp(42px,7.2vw,104px);line-height:.78;font-weight:1000;letter-spacing:-.055em;max-width:650px;margin:14px 0 24px;text-transform:uppercase;color:#f5f1e7;text-shadow:3px 5px 0 #151515,7px 9px 18px #000}
+.logo span{display:block;color:#f5bd19;font-size:.66em;letter-spacing:-.035em;margin-top:12px;text-shadow:3px 4px 0 #151515,5px 7px 12px #000}
+.sub{display:none}
+.menu-buttons{display:flex;flex-direction:column;gap:7px;width:min(100%,370px)}
+.menu-btn{display:flex;align-items:center;gap:14px;width:100%;min-width:0;margin:0;padding:10px 15px;border:0;border-left:5px solid transparent;border-radius:0;background:linear-gradient(90deg,rgba(0,0,0,.88),rgba(0,0,0,.52));color:#f7f4eb;text-align:left;font-family:Impact,'Arial Black',system-ui,sans-serif;font-size:clamp(15px,2vw,24px);font-style:italic;letter-spacing:.015em;box-shadow:0 4px 10px #0005;transition:.16s;cursor:pointer}
+.menu-btn .ico{width:30px;flex:0 0 30px;text-align:center;font-family:system-ui;font-style:normal;font-size:23px}
+.menu-btn.primary{background:#f3bd19;color:#111;border-left-color:#fff}
+.menu-btn:hover,.menu-btn:focus-visible{transform:translateX(7px);filter:brightness(1.12);outline:none}
+.menu-bottom{position:absolute;left:clamp(22px,4vw,64px);bottom:18px;z-index:3;font-family:Georgia,serif;font-style:italic;font-weight:900;font-size:clamp(19px,3vw,36px);line-height:.95;color:#fff;text-shadow:2px 3px 5px #000}
+.menu-bottom small{display:block;color:#f5c02b;font-size:.58em;margin-top:7px}
+.version{position:absolute;right:26px;top:18px;z-index:3;padding:8px 17px;background:#101010;color:#fff;transform:rotate(-5deg);font-weight:1000;font-style:italic;font-size:clamp(15px,2vw,25px);box-shadow:4px 5px 0 #0008}
+.version span{display:block;color:#f4c21c;text-align:right;font-size:.8em}
+.menu-tag{position:absolute;right:24px;bottom:18px;z-index:3;padding:9px 13px;background:#101010d9;color:white;font-weight:900;font-size:11px;transform:rotate(-2deg)}
+.menu-tag b{color:#7bd12e;font-size:20px;margin-left:8px}
+#rotateNotice{display:none;position:fixed;inset:0;z-index:10;background:#101512;color:#f4f0e6;align-items:center;justify-content:center;text-align:center;padding:28px;font-weight:800}
+#rotateNotice span{display:block;font-size:42px;margin-bottom:16px}
+@media(max-width:700px){
+ .menu-content{width:min(62vw,430px);min-width:230px}
+ .logo{font-size:clamp(36px,8vw,65px);margin:10px 0 17px}
+ .menu-buttons{gap:5px}
+ .menu-btn{padding:7px 10px;font-size:clamp(13px,2.5vw,18px);gap:8px}
+ .menu-btn .ico{font-size:18px;width:24px;flex-basis:24px}
+ .menu-bottom{bottom:12px}
+ .menu-tag{right:10px;bottom:10px;font-size:9px}
+ .version{right:12px;top:10px}
+}
+@media(max-height:480px){
+ #menu{padding:12px 25px}
+ .logo{font-size:clamp(34px,7vh,58px);margin:7px 0 12px}
+ .menu-buttons{gap:4px;width:290px}
+ .menu-btn{padding:5px 10px;font-size:15px}
+ .menu-bottom{font-size:18px;bottom:8px}
+}
+
 </style>
 </head>
 <body>
-<div id="menu"><div class="kicker">UM JOGO ORIGINAL • CEARÁ, BRASIL</div><div class="logo">CEARÁ:<br><span>VIDA NO CORRE</span></div><div class="sub">Uma cidade, muitas histórias. Comece pequeno, faça suas escolhas e descubra até onde o corre pode levar você.</div><div><button id="new">COMEÇAR JOGO</button><button class="secondary" id="about">SOBRE</button></div><div style="margin-top:20px;color:#899187;font-size:11px">PROTÓTIPO 0.1.0 • NOVA AURORA</div></div>
+<div id="menu">
+ <div class="version">V0.1.0 <span>BETA</span></div>
+ <div class="menu-content">
+  <div class="kicker">UM JOGO ORIGINAL • CEARÁ, BRASIL</div>
+  <div class="logo">CEARÁ<span>VIDA NO CORRE</span></div>
+  <div class="menu-buttons">
+   <button class="menu-btn primary" id="new"><span class="ico">▶</span>NOVO JOGO</button>
+   <button class="menu-btn" id="continueGame"><span class="ico">⟳</span>CONTINUAR</button>
+   <button class="menu-btn" id="freeMode"><span class="ico">🎮</span>MODO LIVRE</button>
+   <button class="menu-btn" data-panel="GARAGEM"><span class="ico">🚘</span>GARAGEM</button>
+   <button class="menu-btn" data-panel="PERSONAGEM"><span class="ico">♟</span>PERSONAGEM</button>
+   <button class="menu-btn" data-panel="CONFIGURAÇÕES"><span class="ico">⚙</span>CONFIGURAÇÕES</button>
+   <button class="menu-btn" data-panel="CRÉDITOS"><span class="ico">▤</span>CRÉDITOS</button>
+  </div>
+ </div>
+ <div class="menu-bottom">Fortaleza - CE<small>Nossa terra, nossa força!</small></div>
+ <div class="menu-tag">🎮 JOGUE NO NAVEGADOR E NO ANDROID <b>●</b></div>
+</div>
+<div id="rotateNotice"><div><span>↻</span>Vire o celular para jogar na horizontal.</div></div>
 <div id="hud"><div class="top"><div class="panel">NOVA AURORA <span style="color:#aab3a8">/ VILA DO SOL</span></div><div class="panel">CARTEIRA <span class="money" id="cash">R$ 35</span></div></div><div class="panel" id="mission"><b>PRIMEIRO DIA</b><br><span id="objective">Vá até o depósito e fale com o patrão.</span></div><div id="hint">WASD / SETAS para andar • E para interagir</div><div id="dialog"><strong id="speaker">Patrão</strong><p id="words">Você chegou. Temos serviço pra hoje.</p><button id="continue">CONTINUAR</button></div></div>
 <div id="touch"><div class="pad"><button class="up" data-key="w">▲</button><button class="left" data-key="a">◀</button><button class="down" data-key="s">▼</button><button class="right" data-key="d">▶</button></div><button class="act" id="touchAction">AÇÃO<br>E</button></div>
 <script type="module">
@@ -40,7 +117,10 @@ cube(3,2.3,-19,5,.9,.15,0x34483d);
 const sign=new THREE.Mesh(new THREE.BoxGeometry(5,.9,.12),mat(0x34483d));sign.position.set(3,2.3,-19);scene.add(sign);
 let started=false,stage=0,cash=35,dialogOpen=false;const keys={};const $=id=>document.getElementById(id);
 function begin(){started=true;try{if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}catch(e){}$('menu').style.display='none';$('hud').style.display='block';camera.position.set(0,5,15)}
-$('new').onclick=begin;$('about').onclick=()=>alert('Protótipo inicial de CEARÁ: VIDA NO CORRE. Cidade e personagens fictícios, inspirados no cotidiano cearense.');
+$('new').onclick=begin;
+$('continueGame').onclick=()=>{begin();};
+$('freeMode').onclick=()=>{begin();stage=3;$('objective').textContent='Modo livre: explore Nova Aurora.';};
+document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>alert(b.dataset.panel+' — esta seção será implementada nas próximas versões.'));
 function showDialog(s,t){dialogOpen=true;$('speaker').textContent=s;$('words').textContent=t;$('dialog').style.display='block'}
 $('continue').onclick=()=>{dialogOpen=false;$('dialog').style.display='none';if(stage===0){stage=1;$('objective').textContent='O patrão mandou você fazer uma entrega. Volte a falar com ele.';showDialog('Patrão','Leva esses garrafões ali e não demora. O pagamento é pouco, mas é o que tem.')}else if(stage===1){stage=2;$('objective').textContent='Você foi tratado com desprezo. Pressione E perto do patrão.';showDialog('Patrão','Tá achando ruim? Tem fila querendo essa vaga. Se não aguenta, a porta é serventia da casa.')}else if(stage===2){stage=3;$('objective').textContent='Você perdeu o emprego. Explore a Vila do Sol.';cash=35;$('cash').textContent='R$ '+cash;}}
 function interact(){if(dialogOpen)return;if(player.position.distanceTo(boss.position)<4){if(stage===0)showDialog('Patrão','Olha só, chegou o novo entregador. Tá precisando de dinheiro?');else if(stage===1)showDialog('Patrão','Vai logo! Não tenho o dia todo.');else if(stage===2)showDialog('Patrão','Se não está satisfeito, pode ir embora. Está demitido.');else showDialog('Você','Agora é cada um por si. Preciso pensar no próximo passo.');}else showDialog('Você','Nada para fazer aqui agora. Explore a região.')}
