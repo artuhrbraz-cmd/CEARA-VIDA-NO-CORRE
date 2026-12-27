@@ -52,6 +52,36 @@
  .menu-bottom{font-size:18px;bottom:8px}
 }
 
+
+/* MENU DE PERSONAGEM */
+#characterScreen{display:none;position:fixed;inset:0;z-index:9;background:radial-gradient(ellipse at 48% 42%,#34433b 0%,#18231f 48%,#090d0b 100%);padding:clamp(14px,3vw,36px);overflow:auto}
+.char-header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff2b;padding-bottom:12px}
+.char-title{font-family:Impact,'Arial Black',sans-serif;font-size:clamp(25px,4vw,48px);font-style:italic;letter-spacing:.04em}.char-title span{color:#f4c21c}
+.char-back{border:1px solid #f4c21c;background:#111;color:#f4c21c;padding:10px 18px;font-weight:900;font-size:13px;cursor:pointer}
+.char-layout{display:grid;grid-template-columns:minmax(190px,1fr) minmax(230px,1.25fr) minmax(190px,1fr);gap:clamp(12px,2vw,26px);height:calc(100% - 65px);min-height:300px;padding-top:16px}
+.char-side{background:#0b100ed9;border:1px solid #ffffff20;padding:clamp(12px,2vw,22px);display:flex;flex-direction:column;gap:10px}
+.char-label{color:#f4c21c;font-size:11px;font-weight:1000;letter-spacing:.18em}
+.char-slot{display:flex;align-items:center;gap:10px;text-align:left;background:#1b2520;border:1px solid #ffffff24;color:#eee;padding:10px;min-height:62px;cursor:pointer}
+.char-slot.active{border:2px solid #f4c21c;background:#35402e}
+.char-thumb{width:38px;height:42px;background:linear-gradient(#a66d4c 0 32%,#273d36 32% 100%);clip-path:polygon(30% 0,70% 0,82% 28%,100% 36%,88% 100%,12% 100%,0 36%,18% 28%);flex:0 0 38px}
+.char-slot small{display:block;color:#9eaaa2;font-size:10px;margin-top:3px}
+.char-preview{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(180deg,#50635a55,#101714);border:1px solid #ffffff22;min-height:260px}
+.char-preview:before{content:"";position:absolute;bottom:8%;width:72%;height:12%;border-radius:50%;background:#0009;filter:blur(12px)}
+.char-figure{position:relative;width:clamp(90px,14vw,155px);height:76%;max-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;filter:drop-shadow(10px 15px 8px #0008)}
+.char-head{width:34%;aspect-ratio:1;border-radius:45% 45% 42% 42%;background:linear-gradient(90deg,#80513d,#c58b68 48%,#8a5740);border:3px solid #49372d}
+.char-neck{width:17%;height:7%;background:#98664e}
+.char-body{width:76%;height:43%;background:linear-gradient(90deg,#17251f,#42564a 48%,#1c2b24);clip-path:polygon(28% 0,72% 0,100% 18%,88% 100%,12% 100%,0 18%);border-top:5px solid #d1a65a}
+.char-legs{display:flex;gap:8%;width:58%;height:42%}
+.char-legs i{display:block;flex:1;background:linear-gradient(90deg,#202b27,#39433b);border-radius:0 0 8px 8px}
+.char-name{font-family:Impact,'Arial Black',sans-serif;font-size:clamp(22px,3vw,34px);font-style:italic;margin:8px 0 2px}
+.char-desc{color:#b7c0b8;font-size:12px;line-height:1.5}
+.char-stat{display:flex;justify-content:space-between;color:#c9d0ca;font-size:11px;margin-top:8px}.char-stat b{color:#f4c21c}
+.char-action{margin-top:auto;background:#f4c21c;color:#101410;border:0;padding:13px;font-weight:1000;letter-spacing:.08em;cursor:pointer}
+.char-action:disabled{background:#455149;color:#aab3ac}
+.char-footer{position:absolute;left:clamp(14px,3vw,36px);bottom:7px;color:#8e9a91;font-size:10px;letter-spacing:.08em}
+@media(max-width:700px){.char-layout{grid-template-columns:1fr 1fr;grid-template-rows:minmax(190px,1fr) auto;height:auto}.char-preview{grid-column:2;grid-row:1;min-height:230px}.char-side:first-child{grid-column:1;grid-row:1}.char-side:last-child{grid-column:1 / -1;grid-row:2}.char-footer{display:none}}
+@media(max-height:420px){.char-layout{min-height:250px}.char-preview{min-height:220px}.char-side{padding:9px}.char-slot{min-height:48px;padding:6px}}
+
 </style>
 </head>
 <body>
@@ -80,6 +110,17 @@
  <div class="menu-bottom">Fortaleza - CE<small>Nossa terra, nossa força!</small></div>
  <div class="menu-tag">🎮 JOGUE NO NAVEGADOR E NO ANDROID <b>●</b></div>
 </div>
+
+<div id="characterScreen" aria-label="Menu de personagem">
+ <div class="char-header"><div><div class="kicker">NOVA AURORA • IDENTIDADE</div><div class="char-title">SEU <span>PERSONAGEM</span></div></div><button class="char-back" id="closeCharacters">← VOLTAR</button></div>
+ <div class="char-layout">
+  <section class="char-side"><div class="char-label">PERSONAGENS</div><div id="characterSlots"></div></section>
+  <section class="char-preview"><div class="char-figure"><div class="char-head"></div><div class="char-neck"></div><div class="char-body"></div><div class="char-legs"><i></i><i></i></div></div></section>
+  <section class="char-side"><div class="char-label">DETALHES</div><div class="char-name" id="characterName">MORADOR DA VILA</div><div class="char-desc" id="characterDescription">Um rosto novo em Nova Aurora. Pronto para começar sua própria história.</div><div class="char-stat"><span>ORIGEM</span><b id="characterOrigin">VILA DO SOL</b></div><div class="char-stat"><span>ESTADO</span><b id="characterState">DISPONÍVEL</b></div><button class="char-action" id="selectCharacter">USAR PERSONAGEM</button></section>
+ </div>
+ <div class="char-footer">PERSONAGENS ADICIONAIS • EM BREVE</div>
+</div>
+
 <div id="rotateNotice"><div><span>↻</span>Vire o celular para jogar na horizontal.</div></div>
 <div id="hud"><div class="top"><div class="panel">NOVA AURORA <span style="color:#aab3a8">/ VILA DO SOL</span></div><div class="panel">CARTEIRA <span class="money" id="cash">R$ 35</span></div></div><div class="panel" id="mission"><b>PRIMEIRO DIA</b><br><span id="objective">Vá até o depósito e fale com o patrão.</span></div><div id="hint">WASD / SETAS para andar • E para interagir</div><div id="dialog"><strong id="speaker">Patrão</strong><p id="words">Você chegou. Temos serviço pra hoje.</p><button id="continue">CONTINUAR</button></div></div>
 <div id="touch"><div class="pad"><button class="up" data-key="w">▲</button><button class="left" data-key="a">◀</button><button class="down" data-key="s">▼</button><button class="right" data-key="d">▶</button></div><button class="act" id="touchAction">AÇÃO<br>E</button></div>
@@ -164,7 +205,30 @@ function begin(){started=true;stopMenuMusic();try{if(document.documentElement.re
 $('new').onclick=begin;
 $('continueGame').onclick=()=>{begin();};
 $('freeMode').onclick=()=>{begin();stage=3;$('objective').textContent='Modo livre: explore Nova Aurora.';};
-document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>alert(b.dataset.panel+' — esta seção será implementada nas próximas versões.'));
+
+const characterCatalog=[
+ {id:'morador-vila',name:'MORADOR DA VILA',description:'Um rosto novo em Nova Aurora. Pronto para começar sua própria história.',origin:'VILA DO SOL',state:'DISPONÍVEL',available:true},
+ {id:'personagem-02',name:'NOVO PERSONAGEM',description:'Espaço reservado para um próximo personagem e seu modelo 3D.',origin:'A DEFINIR',state:'EM BREVE',available:false},
+ {id:'personagem-03',name:'NOVO PERSONAGEM',description:'Espaço reservado para um próximo personagem e seu modelo 3D.',origin:'A DEFINIR',state:'EM BREVE',available:false}
+];
+let selectedCharacterId='morador-vila',equippedCharacterId='morador-vila';
+function renderCharacterMenu(){
+ const list=$('characterSlots');list.innerHTML='';
+ characterCatalog.forEach(ch=>{
+  const b=document.createElement('button');b.className='char-slot'+(ch.id===selectedCharacterId?' active':'');b.type='button';b.innerHTML='<span class="char-thumb"></span><span><b>'+ch.name+'</b><small>'+ch.state+'</small></span>';
+  b.onclick=()=>{selectedCharacterId=ch.id;renderCharacterMenu()};list.appendChild(b);
+ });
+ const ch=characterCatalog.find(x=>x.id===selectedCharacterId);
+ $('characterName').textContent=ch.name;$('characterDescription').textContent=ch.description;$('characterOrigin').textContent=ch.origin;$('characterState').textContent=ch.id===equippedCharacterId?'EQUIPADO':ch.state;
+ $('selectCharacter').textContent=ch.id===equippedCharacterId?'PERSONAGEM EM USO':(ch.available?'USAR PERSONAGEM':'INDISPONÍVEL');
+ $('selectCharacter').disabled=!ch.available||ch.id===equippedCharacterId;
+}
+function openCharacterMenu(){$('characterScreen').style.display='block';$('menu').style.display='none';renderCharacterMenu()}
+function closeCharacterMenu(){$('characterScreen').style.display='none';$('menu').style.display='flex'}
+$('closeCharacters').onclick=closeCharacterMenu;
+$('selectCharacter').onclick=()=>{const ch=characterCatalog.find(x=>x.id===selectedCharacterId);if(ch&&ch.available){equippedCharacterId=ch.id;renderCharacterMenu()}};
+document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>{if(b.dataset.panel==='PERSONAGEM')openCharacterMenu();else alert(b.dataset.panel+' — esta seção será implementada nas próximas versões.')});
+
 function showDialog(s,t){dialogOpen=true;$('speaker').textContent=s;$('words').textContent=t;$('dialog').style.display='block'}
 $('continue').onclick=()=>{dialogOpen=false;$('dialog').style.display='none';if(stage===0){stage=1;$('objective').textContent='O patrão mandou você fazer uma entrega. Volte a falar com ele.';showDialog('Patrão','Leva esses garrafões ali e não demora. O pagamento é pouco, mas é o que tem.')}else if(stage===1){stage=2;$('objective').textContent='Você foi tratado com desprezo. Pressione E perto do patrão.';showDialog('Patrão','Tá achando ruim? Tem fila querendo essa vaga. Se não aguenta, a porta é serventia da casa.')}else if(stage===2){stage=3;$('objective').textContent='Você perdeu o emprego. Explore a Vila do Sol.';cash=35;$('cash').textContent='R$ '+cash;}}
 function interact(){if(dialogOpen)return;if(player.position.distanceTo(boss.position)<4){if(stage===0)showDialog('Patrão','Olha só, chegou o novo entregador. Tá precisando de dinheiro?');else if(stage===1)showDialog('Patrão','Vai logo! Não tenho o dia todo.');else if(stage===2)showDialog('Patrão','Se não está satisfeito, pode ir embora. Está demitido.');else showDialog('Você','Agora é cada um por si. Preciso pensar no próximo passo.');}else showDialog('Você','Nada para fazer aqui agora. Explore a região.')}
