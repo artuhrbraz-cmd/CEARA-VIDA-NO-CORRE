@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101512"><title>CEARÁ: VIDA NO CORRE</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101512;color:#f4f0e6;font-family:system-ui,Arial}canvas{display:block}
+#menu{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:center;padding:8vw;background:linear-gradient(90deg,rgba(5,10,8,.94),rgba(5,10,8,.38)),linear-gradient(0deg,rgba(0,0,0,.5),transparent)}
+.kicker{color:#d7a84b;letter-spacing:.22em;font-size:11px;font-weight:800}.logo{font-size:clamp(36px,8vw,76px);line-height:.92;font-weight:950;max-width:720px;margin:14px 0;text-shadow:0 5px 25px #000}.logo span{color:#d7a84b}.sub{color:#c5c9bf;max-width:440px;line-height:1.5;margin-bottom:28px}
+button{border:1px solid #d7a84b;background:#d7a84b;color:#171912;font-weight:900;padding:14px 22px;border-radius:3px;min-width:190px;margin:5px 8px 5px 0;cursor:pointer}button.secondary{background:#1b241e;color:#f4f0e6;border-color:#586454}
+#hud{position:fixed;inset:0;z-index:2;pointer-events:none;display:none}.top{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;gap:8px}.panel{background:#101812d9;border:1px solid #ffffff25;padding:10px 13px;border-radius:4px;font-size:13px}.money{color:#e8c36e;font-weight:900}
+#mission{position:absolute;left:14px;bottom:18px;max-width:min(360px,75vw)}#hint{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);text-align:center;color:#fff;background:#101812c9;padding:9px 13px;border-radius:4px;font-size:12px}
+#dialog{position:absolute;left:50%;bottom:65px;transform:translateX(-50%);width:min(560px,92vw);background:#111a14f2;border:1px solid #d7a84b;padding:16px;display:none;pointer-events:auto}#dialog strong{color:#e8c36e}
+#touch{position:fixed;inset:auto 16px 24px 16px;display:none;justify-content:space-between;z-index:4;pointer-events:none}.pad{display:grid;grid-template-columns:48px 48px 48px;grid-template-rows:48px 48px;gap:4px;pointer-events:auto}.pad button,.act{min-width:0;margin:0;padding:0;background:#18231dcc;color:white;border:1px solid #ffffff55;border-radius:8px;font-size:18px;touch-action:none}.pad .up{grid-column:2}.pad .left{grid-column:1;grid-row:2}.pad .down{grid-column:2;grid-row:2}.pad .right{grid-column:3;grid-row:2}.act{width:66px;height:66px;align-self:end;font-size:12px;font-weight:900}
+@media(pointer:coarse){#touch{display:flex}#hint{bottom:145px}}
+</style>
+</head>
+<body>
+<div id="menu"><div class="kicker">UM JOGO ORIGINAL • CEARÁ, BRASIL</div><div class="logo">CEARÁ:<br><span>VIDA NO CORRE</span></div><div class="sub">Uma cidade, muitas histórias. Comece pequeno, faça suas escolhas e descubra até onde o corre pode levar você.</div><div><button id="new">COMEÇAR JOGO</button><button class="secondary" id="about">SOBRE</button></div><div style="margin-top:20px;color:#899187;font-size:11px">PROTÓTIPO 0.1.0 • NOVA AURORA</div></div>
+<div id="hud"><div class="top"><div class="panel">NOVA AURORA <span style="color:#aab3a8">/ VILA DO SOL</span></div><div class="panel">CARTEIRA <span class="money" id="cash">R$ 35</span></div></div><div class="panel" id="mission"><b>PRIMEIRO DIA</b><br><span id="objective">Vá até o depósito e fale com o patrão.</span></div><div id="hint">WASD / SETAS para andar • E para interagir</div><div id="dialog"><strong id="speaker">Patrão</strong><p id="words">Você chegou. Temos serviço pra hoje.</p><button id="continue">CONTINUAR</button></div></div>
+<div id="touch"><div class="pad"><button class="up" data-key="w">▲</button><button class="left" data-key="a">◀</button><button class="down" data-key="s">▼</button><button class="right" data-key="d">▶</button></div><button class="act" id="touchAction">AÇÃO<br>E</button></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9db3b5);scene.fog=new THREE.Fog(0x9db3b5,35,105);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,220);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdcecff,0x756044,2));const sun=new THREE.DirectionalLight(0xffe0aa,2.2);sun.position.set(-25,40,20);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.92});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220),mat(0xc2ad7e));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+function cube(x,y,z,w,h,d,color){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));m.position.set(x,y+h/2,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
+cube(0,.02,0,9,.08,100,0x555653);cube(0,.025,0,100,.08,9,0x555653);
+for(let i=-4;i<=4;i++){if(i===0)continue;cube(i*8,0,-17,6,5+Math.random()*5,7,[0xd5b68b,0xc77e54,0xd9cda8,0xb8a17b][Math.abs(i)%4]);cube(i*8,0,18,6,6+Math.random()*4,8,[0xc98e63,0xe0c99e,0x9caa8a][Math.abs(i)%3]);}
+for(let i=0;i<18;i++){let x=(Math.random()-.5)*90,z=(Math.random()-.5)*90;if(Math.abs(x)<8&&Math.abs(z)<8)continue;cube(x,0,z,5,3+Math.random()*5,5,[0xd7b98e,0xc58a65,0xd9d1b9][i%3]);}
+const palmMat=mat(0x426b3d);function palm(x,z){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,4,7),mat(0x80613d));trunk.position.set(x,2,z);scene.add(trunk);for(let j=0;j<7;j++){const leaf=new THREE.Mesh(new THREE.BoxGeometry(.18,.12,3.2),palmMat);leaf.position.set(x,4,z);leaf.rotation.y=j*Math.PI/3.5;leaf.rotation.x=-.25;scene.add(leaf)}}for(let i=0;i<14;i++)palm((Math.random()-.5)*85,(Math.random()-.5)*85);
+const player=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.9,4,8),mat(0x263c38));body.position.y=1;body.castShadow=true;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.29,12,10),mat(0x9b674b));head.position.y=1.75;head.castShadow=true;player.add(head);player.position.set(-3,0,8);scene.add(player);
+const boss=new THREE.Group();const bm=new THREE.Mesh(new THREE.CapsuleGeometry(.43,.95,4,8),mat(0x514338));bm.position.y=1;boss.add(bm);const bh=new THREE.Mesh(new THREE.SphereGeometry(.29,12,10),mat(0x9b674b));bh.position.y=1.75;boss.add(bh);boss.position.set(3,0,-12);scene.add(boss);
+cube(3,0,-15,12,4,8,0xb77d4e);cube(3,4,-15,12,.25,8,0x76513a);for(let i=0;i<3;i++){const jug=new THREE.Mesh(new THREE.CylinderGeometry(.45,.4,1.1,12),mat(0x6a9aab));jug.position.set(-1+i*1.1,.6,-10);scene.add(jug)}
+// Sign and street furniture
+cube(3,2.3,-19,5,.9,.15,0x34483d);
+const sign=new THREE.Mesh(new THREE.BoxGeometry(5,.9,.12),mat(0x34483d));sign.position.set(3,2.3,-19);scene.add(sign);
+let started=false,stage=0,cash=35,dialogOpen=false;const keys={};const $=id=>document.getElementById(id);
+function begin(){started=true;$('menu').style.display='none';$('hud').style.display='block';camera.position.set(0,5,15)}
+$('new').onclick=begin;$('about').onclick=()=>alert('Protótipo inicial de CEARÁ: VIDA NO CORRE. Cidade e personagens fictícios, inspirados no cotidiano cearense.');
+function showDialog(s,t){dialogOpen=true;$('speaker').textContent=s;$('words').textContent=t;$('dialog').style.display='block'}
+$('continue').onclick=()=>{dialogOpen=false;$('dialog').style.display='none';if(stage===0){stage=1;$('objective').textContent='O patrão mandou você fazer uma entrega. Volte a falar com ele.';showDialog('Patrão','Leva esses garrafões ali e não demora. O pagamento é pouco, mas é o que tem.')}else if(stage===1){stage=2;$('objective').textContent='Você foi tratado com desprezo. Pressione E perto do patrão.';showDialog('Patrão','Tá achando ruim? Tem fila querendo essa vaga. Se não aguenta, a porta é serventia da casa.')}else if(stage===2){stage=3;$('objective').textContent='Você perdeu o emprego. Explore a Vila do Sol.';cash=35;$('cash').textContent='R$ '+cash;}}
+function interact(){if(dialogOpen)return;if(player.position.distanceTo(boss.position)<4){if(stage===0)showDialog('Patrão','Olha só, chegou o novo entregador. Tá precisando de dinheiro?');else if(stage===1)showDialog('Patrão','Vai logo! Não tenho o dia todo.');else if(stage===2)showDialog('Patrão','Se não está satisfeito, pode ir embora. Está demitido.');else showDialog('Você','Agora é cada um por si. Preciso pensar no próximo passo.');}else showDialog('Você','Nada para fazer aqui agora. Explore a região.')}
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e'&&started)interact()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});$('touchAction').onclick=()=>started&&interact();
+const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);if(started&&!dialogOpen){let dx=0,dz=0;if(keys.w||keys.arrowup)dz-=1;if(keys.s||keys.arrowdown)dz+=1;if(keys.a||keys.arrowleft)dx-=1;if(keys.d||keys.arrowright)dx+=1;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;player.position.x+=dx*dt*6;player.position.z+=dz*dt*6;if(dx||dz)player.rotation.y=Math.atan2(dx,dz);player.position.x=THREE.MathUtils.clamp(player.position.x,-45,45);player.position.z=THREE.MathUtils.clamp(player.position.z,-45,45);}
+const target=new THREE.Vector3(player.position.x,1,player.position.z);const desired=new THREE.Vector3(player.position.x+Math.sin(player.rotation.y)*8,5,player.position.z+Math.cos(player.rotation.y)*8);camera.position.lerp(desired,.08);camera.lookAt(target);renderer.render(scene,camera)}loop();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>
