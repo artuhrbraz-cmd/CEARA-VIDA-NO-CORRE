@@ -39,7 +39,7 @@ cube(3,0,-15,12,4,8,0xb77d4e);cube(3,4,-15,12,.25,8,0x76513a);for(let i=0;i<3;i+
 cube(3,2.3,-19,5,.9,.15,0x34483d);
 const sign=new THREE.Mesh(new THREE.BoxGeometry(5,.9,.12),mat(0x34483d));sign.position.set(3,2.3,-19);scene.add(sign);
 let started=false,stage=0,cash=35,dialogOpen=false;const keys={};const $=id=>document.getElementById(id);
-function begin(){started=true;$('menu').style.display='none';$('hud').style.display='block';camera.position.set(0,5,15)}
+function begin(){started=true;try{if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}catch(e){}$('menu').style.display='none';$('hud').style.display='block';camera.position.set(0,5,15)}
 $('new').onclick=begin;$('about').onclick=()=>alert('Protótipo inicial de CEARÁ: VIDA NO CORRE. Cidade e personagens fictícios, inspirados no cotidiano cearense.');
 function showDialog(s,t){dialogOpen=true;$('speaker').textContent=s;$('words').textContent=t;$('dialog').style.display='block'}
 $('continue').onclick=()=>{dialogOpen=false;$('dialog').style.display='none';if(stage===0){stage=1;$('objective').textContent='O patrão mandou você fazer uma entrega. Volte a falar com ele.';showDialog('Patrão','Leva esses garrafões ali e não demora. O pagamento é pouco, mas é o que tem.')}else if(stage===1){stage=2;$('objective').textContent='Você foi tratado com desprezo. Pressione E perto do patrão.';showDialog('Patrão','Tá achando ruim? Tem fila querendo essa vaga. Se não aguenta, a porta é serventia da casa.')}else if(stage===2){stage=3;$('objective').textContent='Você perdeu o emprego. Explore a Vila do Sol.';cash=35;$('cash').textContent='R$ '+cash;}}
