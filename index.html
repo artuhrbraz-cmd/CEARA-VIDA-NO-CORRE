@@ -82,6 +82,23 @@
 @media(max-width:700px){.char-layout{grid-template-columns:1fr 1fr;grid-template-rows:minmax(190px,1fr) auto;height:auto}.char-preview{grid-column:2;grid-row:1;min-height:230px}.char-side:first-child{grid-column:1;grid-row:1}.char-side:last-child{grid-column:1 / -1;grid-row:2}.char-footer{display:none}}
 @media(max-height:420px){.char-layout{min-height:250px}.char-preview{min-height:220px}.char-side{padding:9px}.char-slot{min-height:48px;padding:6px}}
 
+
+#hud{display:none;position:fixed;inset:0;z-index:4;pointer-events:none;color:#fff;text-shadow:0 2px 4px #000;font-weight:800}
+#hud .top{display:flex;justify-content:space-between;padding:12px;gap:10px}
+#hud .panel{background:#101512d9;border:1px solid #f4c21c99;padding:9px 13px;font-size:clamp(10px,1.5vw,15px)}
+#mission{position:absolute;top:64px;left:12px;max-width:310px;font-size:12px;line-height:1.5}
+#hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#101512c9;padding:8px 12px;border-radius:5px;font-size:11px;white-space:nowrap}
+#dialog{display:none;position:absolute;left:50%;bottom:70px;transform:translateX(-50%);width:min(460px,80vw);padding:15px;background:#101512ed;border:1px solid #f4c21c;pointer-events:auto}
+#dialog p{font-size:13px;line-height:1.5}#dialog button{background:#f4c21c;color:#111;border:0;padding:9px 18px;font-weight:900}
+#touch{display:none;position:fixed;inset:0;z-index:6;pointer-events:none}
+#touch .pad{position:absolute;left:18px;bottom:18px;width:142px;height:142px;pointer-events:auto}
+#touch button{position:absolute;border:1px solid #ffffff88;background:#101512b8;color:#fff;border-radius:12px;font-weight:900;touch-action:none}
+#touch .up{left:48px;top:0;width:46px;height:44px}#touch .down{left:48px;bottom:0;width:46px;height:44px}
+#touch .left{left:0;top:48px;width:44px;height:46px}#touch .right{right:0;top:48px;width:44px;height:46px}
+#touch .act{right:22px;bottom:28px;width:66px;height:66px;border-radius:50%;pointer-events:auto;border-color:#f4c21c;color:#f4c21c}
+#discover{display:none;position:fixed;z-index:7;top:18%;left:50%;transform:translateX(-50%);background:#101512eF;border:1px solid #f4c21c;padding:12px 22px;text-align:center;font-weight:1000;letter-spacing:.12em;color:#f4c21c}
+@media(pointer:coarse){#touch{display:block}}
+@media(max-width:700px){#mission{top:60px;max-width:230px}.panel{padding:7px 9px!important}#hint{bottom:170px;font-size:9px}}
 </style>
 </head>
 <body>
@@ -123,28 +140,59 @@
 </div>
 
 <div id="rotateNotice"><div><span>↻</span>Vire o celular para jogar na horizontal.</div></div>
-<div id="hud"><div class="top"><div class="panel">NOVA AURORA <span style="color:#aab3a8">/ VILA DO SOL</span></div><div class="panel">CARTEIRA <span class="money" id="cash">R$ 35</span></div></div><div class="panel" id="mission"><b>PRIMEIRO DIA</b><br><span id="objective">Vá até o depósito e fale com o patrão.</span></div><div id="hint">WASD / SETAS para andar • E para interagir</div><div id="dialog"><strong id="speaker">Patrão</strong><p id="words">Você chegou. Temos serviço pra hoje.</p><button id="continue">CONTINUAR</button></div></div>
+<div id="discover"></div><div id="hud"><div class="top"><div class="panel">NOVA AURORA <span style="color:#aab3a8">/ VILA DO SOL</span></div><div class="panel">CARTEIRA <span class="money" id="cash">R$ 35</span></div></div><div class="panel" id="mission"><b>PRIMEIRO DIA</b><br><span id="objective">Vá até o depósito e fale com o patrão.</span></div><div id="hint">WASD / SETAS para andar • E para interagir</div><div id="dialog"><strong id="speaker">Patrão</strong><p id="words">Você chegou. Temos serviço pra hoje.</p><button id="continue">CONTINUAR</button></div></div>
 <div id="touch"><div class="pad"><button class="up" data-key="w">▲</button><button class="left" data-key="a">◀</button><button class="down" data-key="s">▼</button><button class="right" data-key="d">▶</button></div><button class="act" id="touchAction">AÇÃO<br>E</button></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9db3b5);scene.fog=new THREE.Fog(0x9db3b5,35,105);
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,220);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xdcecff,0x756044,2));const sun=new THREE.DirectionalLight(0xffe0aa,2.2);sun.position.set(-25,40,20);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
-const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.92});
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220),mat(0xc2ad7e));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+
+// CIDADE ABERTA DE FORTALEZA — NOVA AURORA
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b8c4);scene.fog=new THREE.Fog(0x91b8c4,95,430);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,900);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdcecff,0x756044,2));const sun=new THREE.DirectionalLight(0xffe0aa,2.1);sun.position.set(-100,150,80);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const mat=(c,r=.92)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(620,620),mat(0xc6b58e));ground.rotation.x=-Math.PI/2;ground.position.y=-.08;ground.receiveShadow=true;scene.add(ground);
 function cube(x,y,z,w,h,d,color){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));m.position.set(x,y+h/2,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
-cube(0,.02,0,9,.08,100,0x555653);cube(0,.025,0,100,.08,9,0x555653);
-for(let i=-4;i<=4;i++){if(i===0)continue;cube(i*8,0,-17,6,5+Math.random()*5,7,[0xd5b68b,0xc77e54,0xd9cda8,0xb8a17b][Math.abs(i)%4]);cube(i*8,0,18,6,6+Math.random()*4,8,[0xc98e63,0xe0c99e,0x9caa8a][Math.abs(i)%3]);}
-for(let i=0;i<18;i++){let x=(Math.random()-.5)*90,z=(Math.random()-.5)*90;if(Math.abs(x)<8&&Math.abs(z)<8)continue;cube(x,0,z,5,3+Math.random()*5,5,[0xd7b98e,0xc58a65,0xd9d1b9][i%3]);}
-const palmMat=mat(0x426b3d);function palm(x,z){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,4,7),mat(0x80613d));trunk.position.set(x,2,z);scene.add(trunk);for(let j=0;j<7;j++){const leaf=new THREE.Mesh(new THREE.BoxGeometry(.18,.12,3.2),palmMat);leaf.position.set(x,4,z);leaf.rotation.y=j*Math.PI/3.5;leaf.rotation.x=-.25;scene.add(leaf)}}for(let i=0;i<14;i++)palm((Math.random()-.5)*85,(Math.random()-.5)*85);
-const player=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.9,4,8),mat(0x263c38));body.position.y=1;body.castShadow=true;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.29,12,10),mat(0x9b674b));head.position.y=1.75;head.castShadow=true;player.add(head);player.position.set(-3,0,8);scene.add(player);
-const boss=new THREE.Group();const bm=new THREE.Mesh(new THREE.CapsuleGeometry(.43,.95,4,8),mat(0x514338));bm.position.y=1;boss.add(bm);const bh=new THREE.Mesh(new THREE.SphereGeometry(.29,12,10),mat(0x9b674b));bh.position.y=1.75;boss.add(bh);boss.position.set(3,0,-12);scene.add(boss);
-cube(3,0,-15,12,4,8,0xb77d4e);cube(3,4,-15,12,.25,8,0x76513a);for(let i=0;i<3;i++){const jug=new THREE.Mesh(new THREE.CylinderGeometry(.45,.4,1.1,12),mat(0x6a9aab));jug.position.set(-1+i*1.1,.6,-10);scene.add(jug)}
-// Sign and street furniture
-cube(3,2.3,-19,5,.9,.15,0x34483d);
-const sign=new THREE.Mesh(new THREE.BoxGeometry(5,.9,.12),mat(0x34483d));sign.position.set(3,2.3,-19);scene.add(sign);
-let started=false,stage=0,cash=35,dialogOpen=false;const keys={};const $=id=>document.getElementById(id);
+function label(text,x,y,z,w=22){const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');g.fillStyle='#101512';g.fillRect(0,0,512,128);g.fillStyle='#f4c21c';g.font='bold 48px Arial';g.textAlign='center';g.fillText(text,256,82);const t=new THREE.CanvasTexture(c);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,w*.25),new THREE.MeshBasicMaterial({map:t,transparent:true,side:THREE.DoubleSide}));m.position.set(x,y,z);scene.add(m);return m}
+function road(x,z,w,d){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat(0x424747));m.rotation.x=-Math.PI/2;m.position.set(x,.005,z);scene.add(m);for(let i=-Math.floor(w/12);i<=Math.floor(w/12);i++){const dash=new THREE.Mesh(new THREE.PlaneGeometry(3,.22),mat(0xe9d89a));dash.rotation.x=-Math.PI/2;dash.position.set(x+i*12,.018,z);scene.add(dash)}}
+function palm(x,z){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.35,.48,7,7),mat(0x80613d));trunk.position.set(x,3.5,z);scene.add(trunk);for(let j=0;j<8;j++){const leaf=new THREE.Mesh(new THREE.BoxGeometry(.28,.16,5),mat(0x426b3d));leaf.position.set(x,7,z);leaf.rotation.y=j*Math.PI/4;leaf.rotation.x=-.22;scene.add(leaf)}}
+function building(x,z,w,d,h,color){cube(x,0,z,w,h,d,color);cube(x,h,z,w+.5,.55,d+.5,0x817565);if(h>13)for(let yy=4;yy<h-2;yy+=3.2){for(let xx=-w/2+2;xx<w/2-1;xx+=3)cube(x+xx,yy,z-d/2-.025,.9,1.1,.08,0x8fb4bc)}}
+function landmark(name,x,z,make,r=16){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);make(g);label(name,x,22,z,r*1.7);landmarks.push({name,x,z,radius:r,found:false});}
+const landmarks=[];
+/* mar e faixa de areia */
+const ocean=new THREE.Mesh(new THREE.PlaneGeometry(620,150),new THREE.MeshStandardMaterial({color:0x278da5,roughness:.55}));ocean.rotation.x=-Math.PI/2;ocean.position.set(0,-.02,-235);scene.add(ocean);
+const sand=new THREE.Mesh(new THREE.PlaneGeometry(620,35),mat(0xe1c58e));sand.rotation.x=-Math.PI/2;sand.position.set(0,.01,-143);scene.add(sand);
+road(0,-119,620,7);road(0,-91,620,5);
+for(let x=-290;x<=290;x+=18){palm(x,-104);palm(x,-76)}
+/* avenidas e bairros em malha aberta */
+for(let z=-45;z<=245;z+=48)road(0,z,600,8);
+for(let x=-270;x<=270;x+=54){const m=new THREE.Mesh(new THREE.PlaneGeometry(7,570),mat(0x484b49));m.rotation.x=-Math.PI/2;m.position.set(x,.012,75);scene.add(m)}
+for(let x=-250;x<=250;x+=27){for(let z=-35;z<=235;z+=28){if(Math.abs(z+105)<25)continue;const h=5+Math.random()*20;building(x+(Math.random()-.5)*7,z+(Math.random()-.5)*7,12+Math.random()*5,12+Math.random()*5,h,[0xd7b98e,0xc58a65,0xd9d1b9,0xb7a17b,0x9cae9c][Math.floor(Math.random()*5)])}}
+/* bairros de casas populares */
+for(let i=0;i<110;i++){const x=-250+Math.random()*500,z=35+Math.random()*205;if(Math.abs(x)<18&&z<90)continue;building(x,z,7+Math.random()*5,7+Math.random()*5,3+Math.random()*5,[0xd9b98c,0xc77e54,0xd8d0bd,0xb6a17d][i%4])}
+/* Praia de Iracema e Ponte dos Ingleses */
+landmark('PRAIA DE IRACEMA',-100,-130,g=>{cube(-4,.2,0,70,.35,12,0x9b7650);for(let i=0;i<8;i++)cube(-30+i*8,1.1,0,.22,1.8,.22,0x4a4a43)},25);
+landmark('PONTE DOS INGLESES',-100,-170,g=>{cube(0,1,0,9,1.2,65,0x765b43);for(let i=-28;i<=28;i+=8){cube(-4,2,i,.35,2,.35,0x463e35);cube(4,2,i,.35,2,.35,0x463e35)}},19);
+/* Estátua de Iracema */
+landmark('ESTÁTUA DE IRACEMA',75,-107,g=>{const base=new THREE.Mesh(new THREE.CylinderGeometry(5,6,2,12),mat(0x9b8a72));base.position.y=1;g.add(base);const figure=new THREE.Mesh(new THREE.CapsuleGeometry(1.4,5,4,8),mat(0x3c765e));figure.position.set(0,5,0);g.add(figure);const head=new THREE.Mesh(new THREE.SphereGeometry(1.2,12,10),mat(0x3c765e));head.position.y=8.5;g.add(head)},14);
+/* Dragão do Mar */
+landmark('CENTRO DRAGÃO DO MAR',-155,12,g=>{cube(0,1,0,40,2,28,0xb94c3d);cube(-10,5,-5,12,8,10,0xd1a77d);cube(8,4,5,16,6,12,0xe0c6a1);cube(0,9,0,23,.8,18,0x544c43)},22);
+/* Catedral Metropolitana */
+landmark('CATEDRAL DE FORTALEZA',10,35,g=>{cube(0,5,0,32,10,24,0xd9d2bf);for(let x of [-11,11]){const t=new THREE.Mesh(new THREE.ConeGeometry(4,25,4),mat(0xc9c0ae));t.position.set(x,17,0);g.add(t)}const roof=new THREE.Mesh(new THREE.ConeGeometry(16,10,4),mat(0xb7ad9a));roof.position.y=15;g.add(roof)},22);
+/* Mercado Central */
+landmark('MERCADO CENTRAL',95,18,g=>{const base=new THREE.Mesh(new THREE.CylinderGeometry(18,20,9,12),mat(0xd4c6a5));base.position.y=4.5;g.add(base);const roof=new THREE.Mesh(new THREE.ConeGeometry(21,8,12),mat(0x6b8d85));roof.position.y=13;g.add(roof)},21);
+/* Arena Castelão */
+landmark('ARENA CASTELÃO',180,190,g=>{const outer=new THREE.Mesh(new THREE.CylinderGeometry(38,43,15,32,1,true),new THREE.MeshStandardMaterial({color:0xc7c7bd,side:THREE.DoubleSide}));outer.position.y=7.5;g.add(outer);const field=new THREE.Mesh(new THREE.PlaneGeometry(48,27),mat(0x39854c));field.rotation.x=-Math.PI/2;field.position.y=1;g.add(field);for(let x=-20;x<=20;x+=10){const line=new THREE.Mesh(new THREE.PlaneGeometry(.25,27),mat(0xffffff));line.rotation.x=-Math.PI/2;line.position.set(x,1.03,0);g.add(line)}},48);
+/* Parque do Cocó */
+landmark('PARQUE DO COCÓ',-190,170,g=>{for(let i=0;i<40;i++){const x=(Math.random()-.5)*60,z=(Math.random()-.5)*48;const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.35,.5,5,6),mat(0x72563b));trunk.position.set(x,2.5,z);g.add(trunk);const crown=new THREE.Mesh(new THREE.SphereGeometry(3.2,7,6),mat(0x3d7046));crown.position.set(x,6,z);g.add(crown)}},38);
+/* casas, postes e detalhes urbanos */
+for(let i=0;i<65;i++){const x=(Math.random()-.5)*520,z=-35+Math.random()*270;const pole=new THREE.Mesh(new THREE.CylinderGeometry(.12,.18,9,6),mat(0x514d43));pole.position.set(x,4.5,z);scene.add(pole)}
+/* Depósito inicial e personagem */
+const player=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.9,4,8),mat(0x263c38));body.position.y=1;body.castShadow=true;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.29,12,10),mat(0x9b674b));head.position.y=1.75;head.castShadow=true;player.add(head);player.position.set(-35,0,75);scene.add(player);
+const boss=new THREE.Group();const bm=new THREE.Mesh(new THREE.CapsuleGeometry(.43,.95,4,8),mat(0x514338));bm.position.y=1;boss.add(bm);const bh=new THREE.Mesh(new THREE.SphereGeometry(.29,12,10),mat(0x9b674b));bh.position.y=1.75;boss.add(bh);boss.position.set(-27,0,65);scene.add(boss);
+cube(-27,0,59,18,5,12,0xb77d4e);cube(-27,5,59,18,.3,12,0x76513a);
+for(let i=0;i<4;i++){const jug=new THREE.Mesh(new THREE.CylinderGeometry(.55,.48,1.2,12),mat(0x6a9aab));jug.position.set(-38+i*1.2,.6,62);scene.add(jug)}
+let started=false,stage=0,cash=35,dialogOpen=false;let discoveredCount=0;const keys={};const $=id=>document.getElementById(id);
 const menuMusic=$('menuMusic');
 const musicToggle=$('musicToggle');
 const musicNext=$('musicNext');
@@ -219,7 +267,7 @@ function stopMenuMusic(){
 function begin(){started=true;stopMenuMusic();try{if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}catch(e){}$('menu').style.display='none';$('hud').style.display='block';camera.position.set(0,5,15)}
 $('new').onclick=begin;
 $('continueGame').onclick=()=>{begin();};
-$('freeMode').onclick=()=>{begin();stage=3;$('objective').textContent='Modo livre: explore Nova Aurora.';};
+$('freeMode').onclick=()=>{begin();stage=3;$('objective').textContent='Explore Fortaleza: descubra praias, cultura, centro e Arena Castelão.';};
 
 const characterCatalog=[
  {id:'morador-vila',name:'MORADOR DA VILA',description:'Um rosto novo em Nova Aurora. Pronto para começar sua própria história.',origin:'VILA DO SOL',state:'DISPONÍVEL',available:true},
@@ -249,8 +297,8 @@ $('continue').onclick=()=>{dialogOpen=false;$('dialog').style.display='none';if(
 function interact(){if(dialogOpen)return;if(player.position.distanceTo(boss.position)<4){if(stage===0)showDialog('Patrão','Olha só, chegou o novo entregador. Tá precisando de dinheiro?');else if(stage===1)showDialog('Patrão','Vai logo! Não tenho o dia todo.');else if(stage===2)showDialog('Patrão','Se não está satisfeito, pode ir embora. Está demitido.');else showDialog('Você','Agora é cada um por si. Preciso pensar no próximo passo.');}else showDialog('Você','Nada para fazer aqui agora. Explore a região.')}
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e'&&started)interact()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});$('touchAction').onclick=()=>started&&interact();
-const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);if(started&&!dialogOpen){let dx=0,dz=0;if(keys.w||keys.arrowup)dz-=1;if(keys.s||keys.arrowdown)dz+=1;if(keys.a||keys.arrowleft)dx-=1;if(keys.d||keys.arrowright)dx+=1;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;player.position.x+=dx*dt*6;player.position.z+=dz*dt*6;if(dx||dz)player.rotation.y=Math.atan2(dx,dz);player.position.x=THREE.MathUtils.clamp(player.position.x,-45,45);player.position.z=THREE.MathUtils.clamp(player.position.z,-45,45);}
-const target=new THREE.Vector3(player.position.x,1,player.position.z);const desired=new THREE.Vector3(player.position.x+Math.sin(player.rotation.y)*8,5,player.position.z+Math.cos(player.rotation.y)*8);camera.position.lerp(desired,.08);camera.lookAt(target);renderer.render(scene,camera)}loop();
+const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);if(started&&!dialogOpen){let dx=0,dz=0;if(keys.w||keys.arrowup)dz-=1;if(keys.s||keys.arrowdown)dz+=1;if(keys.a||keys.arrowleft)dx-=1;if(keys.d||keys.arrowright)dx+=1;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;player.position.x+=dx*dt*6;player.position.z+=dz*dt*6;if(dx||dz)player.rotation.y=Math.atan2(dx,dz);player.position.x=THREE.MathUtils.clamp(player.position.x,-285,285);player.position.z=THREE.MathUtils.clamp(player.position.z,-185,270);}
+for(const place of landmarks){if(!place.found&&Math.hypot(player.position.x-place.x,player.position.z-place.z)<place.radius){place.found=true;discoveredCount++;$('discover').textContent='PONTO TURÍSTICO DESCOBERTO: '+place.name;$('discover').style.display='block';$('objective').textContent='Pontos turísticos descobertos: '+discoveredCount+'/'+landmarks.length+'. Continue explorando Fortaleza!';setTimeout(()=>$('discover').style.display='none',3500)}}const target=new THREE.Vector3(player.position.x,1,player.position.z);const desired=new THREE.Vector3(player.position.x+Math.sin(player.rotation.y)*8,5,player.position.z+Math.cos(player.rotation.y)*8);camera.position.lerp(desired,.08);camera.lookAt(target);renderer.render(scene,camera)}loop();
 function orientationCheck(){const portrait=innerHeight>innerWidth;$('rotateNotice').style.display=portrait?'flex':'none';}
 orientationCheck();
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
