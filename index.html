@@ -188,6 +188,7 @@ landmark('ARENA CASTELÃO',180,190,g=>{const outer=new THREE.Mesh(new THREE.Cyli
 /* Parque do Cocó */
 landmark('PARQUE DO COCÓ',-190,170,g=>{for(let i=0;i<40;i++){const x=(Math.random()-.5)*60,z=(Math.random()-.5)*48;const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.35,.5,5,6),mat(0x72563b));trunk.position.set(x,2.5,z);g.add(trunk);const crown=new THREE.Mesh(new THREE.SphereGeometry(3.2,7,6),mat(0x3d7046));crown.position.set(x,6,z);g.add(crown)}},38);
 /* VISTA ENCANTADA / CASTELO ENCANTADO — cenário detalhado baseado em referências locais */
+const worldColliders=[];
 function hillHeight(x,z){
  const dx=x+42,dz=z-82,r=Math.hypot(dx,dz);
  const mound=Math.pow(Math.max(0,1-r/76),1.42)*18;
@@ -235,6 +236,7 @@ const groundMat=new THREE.MeshStandardMaterial({color:0x9b8b70,map:dirtTexture,r
  function detailedHouse(x,z,w,d,h,color,variant=0){
   const y=hillHeight(x,z),wall=wallMats[variant%wallMats.length];
   const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),wall);body.position.set(x,y+h/2,z);body.castShadow=true;body.receiveShadow=true;scene.add(body);
+  worldColliders.push({x,z,w,d});
   const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.22,.32,d+.22),roofMat);roof.position.set(x,y+h+.16,z);roof.castShadow=true;scene.add(roof);
   for(const side of [-1,1]){const parapet=cube(x+side*(w/2-.1),y+h+.38,z,w<8?.14:.18,.48,d+.25,0xb9b0a0);parapet.material=concreteMat}
   const front=z-d/2-.09,doorW=Math.min(1.15,w*.2);
@@ -268,6 +270,7 @@ const groundMat=new THREE.MeshStandardMaterial({color:0x9b8b70,map:dirtTexture,r
  // Adega da Vista: comércio de esquina, com toldo, portas de vidro, freezer e mesas
  const ax=-24,az=71,ay=hillHeight(-24,71);
  const shopBody=new THREE.Mesh(new THREE.BoxGeometry(11,5.2,8),wallMats[0]);shopBody.position.set(ax,ay+2.6,az);shopBody.castShadow=true;scene.add(shopBody);
+ worldColliders.push({x:ax,z:az,w:11,d:8});
  const shopRoof=new THREE.Mesh(new THREE.BoxGeometry(11.5,.35,8.5),roofMat);shopRoof.position.set(ax,ay+5.35,az);scene.add(shopRoof);
  cube(ax,ay+3.55,az-4.08,9.7,.95,.18,0x17231f);label('ADEGA DA VISTA',ax,ay+4.05,az-4.22,12);
  cube(ax,ay+2.65,az-4.35,10,.18,1.15,0xf0bd34);cube(ax-2.4,ay+1.3,az-4.16,1.8,2.55,.18,0x4c7479);cube(ax+1.5,ay+1.3,az-4.16,2.5,2.55,.18,0x394c45);cube(ax+4.15,ay+1.1,az-4.18,1.05,2.1,.2,0x59483b);
@@ -402,7 +405,7 @@ $('lookZone').addEventListener('pointerdown',e=>{lookPointer=e.pointerId;lastLoo
 $('lookZone').addEventListener('pointermove',e=>{if(lookPointer!==e.pointerId)return;const dx=e.clientX-lastLookX,dy=e.clientY-lastLookY;lastLookX=e.clientX;lastLookY=e.clientY;lookYaw-=dx*.006;lookPitch=THREE.MathUtils.clamp(lookPitch-dy*.003,-.42,.24)});
 $('lookZone').addEventListener('pointerup',e=>{if(lookPointer===e.pointerId)lookPointer=null});
 $('lookZone').addEventListener('pointercancel',()=>lookPointer=null);
-const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);if(started&&!dialogOpen){let forward=-stickY,side=stickX;if(keys.w||keys.arrowup)forward=1;if(keys.s||keys.arrowdown)forward=-1;if(keys.a||keys.arrowleft)side=-1;if(keys.d||keys.arrowright)side=1;const len=Math.hypot(forward,side)||1;forward/=len;side/=len;const speed=6;const dx=(Math.sin(lookYaw)*forward+Math.cos(lookYaw)*side)*dt*speed;const dz=(-Math.cos(lookYaw)*forward+Math.sin(lookYaw)*side)*dt*speed;player.position.x+=dx;player.position.z+=dz;if(dx||dz)player.rotation.y=Math.atan2(dx,dz);player.position.x=THREE.MathUtils.clamp(player.position.x,-285,285);player.position.z=THREE.MathUtils.clamp(player.position.z,-185,270);player.position.y=hillHeight(player.position.x,player.position.z);}
+const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);if(started&&!dialogOpen){let forward=-stickY,side=stickX;if(keys.w||keys.arrowup)forward=1;if(keys.s||keys.arrowdown)forward=-1;if(keys.a||keys.arrowleft)side=-1;if(keys.d||keys.arrowright)side=1;const len=Math.hypot(forward,side)||1;forward/=len;side/=len;const speed=6;const dx=(Math.sin(lookYaw)*forward+Math.cos(lookYaw)*side)*dt*speed;const dz=(-Math.cos(lookYaw)*forward+Math.sin(lookYaw)*side)*dt*speed;const nextX=THREE.MathUtils.clamp(player.position.x+dx,-285,285),nextZ=THREE.MathUtils.clamp(player.position.z+dz,-185,270);let blocked=false;for(const c of worldColliders){if(Math.abs(nextX-c.x)<c.w/2+.48&&Math.abs(nextZ-c.z)<c.d/2+.48){blocked=true;break}}if(!blocked){player.position.x=nextX;player.position.z=nextZ;}if(dx||dz)player.rotation.y=Math.atan2(dx,dz);player.position.y=hillHeight(player.position.x,player.position.z);}
 for(const place of landmarks){if(!place.found&&Math.hypot(player.position.x-place.x,player.position.z-place.z)<place.radius){place.found=true;discoveredCount++;$('discover').textContent='PONTO TURÍSTICO DESCOBERTO: '+place.name;$('discover').style.display='block';$('objective').textContent='Pontos turísticos descobertos: '+discoveredCount+'/'+landmarks.length+'. Continue explorando Fortaleza!';setTimeout(()=>$('discover').style.display='none',3500)}}const target=new THREE.Vector3(player.position.x,player.position.y+1.25,player.position.z);const backYaw=lookYaw;const desired=new THREE.Vector3(player.position.x+Math.sin(backYaw)*8,player.position.y+4.8+lookPitch*10,player.position.z+Math.cos(backYaw)*8);camera.position.lerp(desired,.12);camera.lookAt(target);renderer.render(scene,camera)}loop();
 function orientationCheck(){const portrait=innerHeight>innerWidth;$('rotateNotice').style.display=portrait?'flex':'none';}
 orientationCheck();
