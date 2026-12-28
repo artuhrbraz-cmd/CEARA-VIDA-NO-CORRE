@@ -167,11 +167,11 @@ const sand=new THREE.Mesh(new THREE.PlaneGeometry(620,35),mat(0xe1c58e));sand.ro
 road(0,-119,620,7);road(0,-91,620,5);
 for(let x=-290;x<=290;x+=18){palm(x,-104);palm(x,-76)}
 /* avenidas e bairros em malha aberta */
-for(let z=-45;z<=245;z+=48)road(0,z,600,8);
-for(let x=-270;x<=270;x+=54){const m=new THREE.Mesh(new THREE.PlaneGeometry(7,570),mat(0x484b49));m.rotation.x=-Math.PI/2;m.position.set(x,.012,75);scene.add(m)}
-for(let x=-250;x<=250;x+=27){for(let z=-35;z<=235;z+=28){if(Math.abs(z+105)<25)continue;const h=5+Math.random()*20;building(x+(Math.random()-.5)*7,z+(Math.random()-.5)*7,12+Math.random()*5,12+Math.random()*5,h,[0xd7b98e,0xc58a65,0xd9d1b9,0xb7a17b,0x9cae9c][Math.floor(Math.random()*5)])}}
+for(let z=-45;z<=245;z+=48)if(Math.abs(z-82)>58)road(0,z,600,8);
+for(let x=-270;x<=270;x+=54){if(Math.abs(x+42)<76)continue;const m=new THREE.Mesh(new THREE.PlaneGeometry(7,570),mat(0x484b49));m.rotation.x=-Math.PI/2;m.position.set(x,.012,75);scene.add(m)}
+for(let x=-250;x<=250;x+=27){for(let z=-35;z<=235;z+=28){if(Math.abs(z+105)<25||Math.hypot(x+42,z-82)<92)continue;const h=5+Math.random()*20;building(x+(Math.random()-.5)*7,z+(Math.random()-.5)*7,12+Math.random()*5,12+Math.random()*5,h,[0xd7b98e,0xc58a65,0xd9d1b9,0xb7a17b,0x9cae9c][Math.floor(Math.random()*5)])}}
 /* bairros de casas populares */
-for(let i=0;i<110;i++){const x=-250+Math.random()*500,z=35+Math.random()*205;if(Math.abs(x)<18&&z<90)continue;building(x,z,7+Math.random()*5,7+Math.random()*5,3+Math.random()*5,[0xd9b98c,0xc77e54,0xd8d0bd,0xb6a17d][i%4])}
+for(let i=0;i<110;i++){const x=-250+Math.random()*500,z=35+Math.random()*205;if((Math.abs(x)<18&&z<90)||Math.hypot(x+42,z-82)<92)continue;building(x,z,7+Math.random()*5,7+Math.random()*5,3+Math.random()*5,[0xd9b98c,0xc77e54,0xd8d0bd,0xb6a17d][i%4])}
 /* Praia de Iracema e Ponte dos Ingleses */
 landmark('PRAIA DE IRACEMA',-100,-130,g=>{cube(-4,.2,0,70,.35,12,0x9b7650);for(let i=0;i<8;i++)cube(-30+i*8,1.1,0,.22,1.8,.22,0x4a4a43)},25);
 landmark('PONTE DOS INGLESES',-100,-170,g=>{cube(0,1,0,9,1.2,65,0x765b43);for(let i=-28;i<=28;i+=8){cube(-4,2,i,.35,2,.35,0x463e35);cube(4,2,i,.35,2,.35,0x463e35)}},19);
@@ -280,7 +280,7 @@ const groundMat=new THREE.MeshStandardMaterial({color:0x9b8b70,map:dirtTexture,r
 }
 
 /* casas, postes e detalhes urbanos */
-for(let i=0;i<65;i++){const x=(Math.random()-.5)*520,z=-35+Math.random()*270;const pole=new THREE.Mesh(new THREE.CylinderGeometry(.12,.18,9,6),mat(0x514d43));pole.position.set(x,4.5,z);scene.add(pole)}
+for(let i=0;i<65;i++){const x=(Math.random()-.5)*520,z=-35+Math.random()*270;if(Math.hypot(x+42,z-82)<92)continue;const pole=new THREE.Mesh(new THREE.CylinderGeometry(.12,.18,9,6),mat(0x514d43));pole.position.set(x,4.5,z);scene.add(pole)}
 /* Depósito inicial e personagem */
 const player=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.9,4,8),mat(0x263c38));body.position.y=1;body.castShadow=true;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.29,12,10),mat(0x9b674b));head.position.y=1.75;head.castShadow=true;player.add(head);player.position.set(-39,hillHeight(-39,83),83);scene.add(player);
 const boss=new THREE.Group();const bm=new THREE.Mesh(new THREE.CapsuleGeometry(.43,.95,4,8),mat(0x514338));bm.position.y=1;boss.add(bm);const bh=new THREE.Mesh(new THREE.SphereGeometry(.29,12,10),mat(0x9b674b));bh.position.y=1.75;boss.add(bh);boss.position.set(-27,hillHeight(-27,65),65);scene.add(boss);
